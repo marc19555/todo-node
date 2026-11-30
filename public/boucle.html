@@ -1,0 +1,17 @@
+<canvas id="scene" width="400" height="200"></canvas>
+<script>
+const ctx = document.getElementById("scene").getContext("2d");
+let x = 0;
+let avant = performance.now();
+ 
+function boucle(maintenant) {
+  const dt = (maintenant - avant) / 1000; // secondes écoulées
+  avant = maintenant;
+  x = (x + 120 * dt) % 400;               // 120 px par seconde
+  ctx.clearRect(0, 0, 400, 200);          // 1. effacer
+  ctx.fillStyle = "#F97316";
+  ctx.fillRect(x, 80, 40, 40);            // 2. dessiner
+  requestAnimationFrame(boucle);          // 3. recommencer
+}
+requestAnimationFrame(boucle);
+</script>
