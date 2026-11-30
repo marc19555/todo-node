@@ -4,8 +4,11 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Mes tâches — ToDo CESI</title>
+    <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
     <link rel="stylesheet" href="style.css">
-    <script src="script.js" defer></script>
+
+    <script src="app.js" defer></script>
 </head>
 <body>
     <header class="topbar">
@@ -13,19 +16,19 @@
         <input type="checkbox" id="menu-toggle" class="menu-toggle">
         <label for="menu-toggle" class="burger" aria-label="Ouvrir le menu">☰</label>
 
-        <nav aria-label="Navigation principale">
-            <a id="navacceuile" href="#accueil">Accueil</a></li>
-            <a id="navtasks"   href="#tasks" aria-current="page">Mes tâches</a></li>
-            <a id="navapropos" href="#apropos">À propos</a></li>
+        <nav class="menu" aria-label="Navigation principale">
+            <a id="navacceuile" href="#accueil">Accueil</a>
+            <a id="navtasks"   href="#tasks" aria-current="page">Mes tâches <span id="compteur">0</span></a>
+            <a id="navapropos" href="#apropos">À propos</a>
         </nav>
     </header>
 
     <main id="accueil">
-        <h1>Ma liste de tâches</h1>
+        <h1 class="animate__animated animate__fadeInDown">Ma liste de tâches</h1>
         <p class="subtitle">Interface cliente d’une API Node.js / MySQL</p>
-        <span class="connection" title="État illustratif : aucune API connectée dans ce corrigé">
+        <span id="connection" class="connection" role="status">
             <img class="icone" src="assets/icone.png" alt="point">
-            <span class="dot" aria-hidden="true"></span>Temps réel connecté
+            <span class="dot" aria-hidden="true"></span>Connexion en cours…
         </span>
 
         <form id="task-form">
@@ -35,12 +38,17 @@
             <button class="add" type="submit">Ajouter</button>
         </form>
 
-        <ul id="tasks" aria-label="Liste des tâches">
-            <li></li>
-            <li></li>
-            <li></li>
-            <li></li>
-        </ul>
+        <div class="toolbar">
+            <label for="filter">Afficher :</label>
+            <select id="filter">
+                <option value="all">Toutes</option>
+                <option value="todo">À faire</option>
+                <option value="done">Terminées</option>
+            </select>
+            <button id="refresh" type="button" class="secondary">Actualiser</button>
+        </div>
+
+        <ul id="tasks" aria-label="Liste des tâches"></ul>
         <p id="message" role="status" class="sr-only"></p>
         <p id="empty" hidden>Aucune tâche à afficher.</p>
     </main>

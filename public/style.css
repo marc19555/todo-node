@@ -2,12 +2,13 @@
     font-family: system-ui, Arial, sans-serif;
     color: #19283f;
     background: #eef1f7;
+    --animate-duration: 0.6s;
 }
 
 
 * { box-sizing: border-box; }
 body { margin: 0; padding: 12px 13px; }
-button, input { font: inherit; }
+button, input, select { font: inherit; }
 button, a { -webkit-tap-highlight-color: transparent; }
 button { cursor: pointer; }
 a { color: inherit; }
@@ -78,7 +79,47 @@ input {
 }
 button { border: 0; border-radius: 5px; }
 
+
+.menu a { position: relative; }
+.menu a::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: -4px;
+  height: 2px;
+  background: #f2a541;
+  transform: scaleX(0);
+  transition: transform .25s ease;
+}
+.menu a:hover::after,
+.menu a:focus-visible::after,
+.menu a.active::after { transform: scaleX(1); }
+
+.compteur {
+  display: inline-block;
+  min-width: 1.5em;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #dbf6e5;
+  text-align: center;
+}
+
+
 .add { padding: 8px 13px; color: white; background: #1d477e; box-shadow: 0 4px 9px #244d7d40; font-size: 10px; }
+
+.toolbar { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.toolbar label { font-size: 12px; }
+.secondary, select { padding: 8px 12px; color: #19283f; background: #e8edf4; }
+select { max-width: 100%; border: 1px solid #cbd6e6; border-radius: 5px; cursor: pointer; }
+#tasks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 0;
+  list-style: none;
+}
+#tasks button.delete { margin-left: auto; padding: 8px 10px; color: white; background: #b53242; }
+#tasks li span { min-width: 0; overflow-wrap: anywhere; }
+#tasks li.done span { text-decoration: line-through; color: #526889; }
 
 .icone {
     width: 12px;
@@ -86,24 +127,67 @@ button { border: 0; border-radius: 5px; }
     object-fit: contain;
 }
 
-#tasks {
-  padding: 0;
-  list-style: none;
-  display: grid;
-  gap: 12px;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+button, select {
+  transition: transform .2s ease, background-color .2s ease, box-shadow .2s ease;
 }
-#tasks li {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 14px;
-  border: 1px solid #e8edf4;
-  border-radius: 10px;
-  background: #fbfcfe;
+button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px #2159a440;
 }
-#tasks input[type="checkbox"] { flex: none; }
+button:active { transform: scale(.96); }
+button:focus-visible, select:focus-visible {
+  outline: 3px solid #f2a541;
+  outline-offset: 3px;
+}
+.secondary:hover, select:hover { background: #c9daf0; }
+#tasks button.delete:hover { background: #962634; box-shadow: 0 6px 14px #b5324240; }
+input { transition: border-color .2s ease, box-shadow .2s ease; }
+input:focus {
+  outline: none;
+  border-color: #2159a4;
+  box-shadow: 0 0 0 4px #2159a433;
+}
 
+
+#tasks li.card {
+  display: block;                  /* annule le flex de l'étape 0 */
+  padding: 0; border: 0; background: none;
+  perspective: 800px;              /* 1. profondeur, sur le PARENT */
+  width: 420px;
+  max-width: 100%;
+}
+.card-inner {
+  position: relative;
+  height: 150px;
+  transform-style: preserve-3d;    /* 2. les enfants restent en 3D */
+  transition: transform .4s ease;  /* 3. transition au repos */
+
+}
+.card:hover .card-inner,
+.card:focus-within .card-inner {   /* 4. clavier : Tab sur la case */
+  transform: rotateY(180deg);
+}
+.face {
+  position: absolute; inset: 0;    /* recto et verso superposés */
+  display: flex; flex-direction: column; justify-content: center; gap: 10px;
+  padding: 16px;
+  border: 1px solid #e8edf4; border-radius: 10px; background: #fbfcfe;
+  backface-visibility: hidden;     /* 5. on ne voit pas l'envers */
+}
+.back {
+  transform: rotateY(180deg);      /* 6. le verso est retourné au départ */
+  background: #dce7f5;
+  align-items: flex-start;
+}
+
+.front .title { font-weight: 600; overflow-wrap: anywhere; }
+#tasks .front span { flex: none; }   /* annule le flex:1 de l'étape 0 */
+.badge { align-self: flex-start; padding: 3px 10px; border-radius: 20px; font-size: .8rem; background: #fff3d9; }
+.card.done .badge { background: #dbf6e5; }
+#tasks li.done .badge { text-decoration: none; color: inherit; }
+.card.done .title { text-decoration: line-through; color: #697889; }
+.back label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.back input[type="checkbox"] { flex: none; width: 18px; height: 18px; }
 
 
 
@@ -120,6 +204,9 @@ button { border: 0; border-radius: 5px; }
     .toolbar {
         flex-wrap: wrap;
     }
+
+    form { grid-template-columns: minmax(0, 1fr) auto; }
+    form label { grid-column: 1 / -1; }
 }
 
 @media (max-width: 600px) {
@@ -135,5 +222,104 @@ button { border: 0; border-radius: 5px; }
     box-shadow: -8px 0 32px #17325326;
     z-index: 100;
   }
+  .menu a {color: #18253b;}
   .menu-toggle:checked ~ .menu { display: flex; } 
+}
+
+@media (max-width: 600px) {
+  .menu {
+    display: flex;
+    transform: translateX(100%);
+    transition: transform .3s ease;
+  }
+  .menu-toggle:checked ~ .menu { transform: translateX(0); }
+  .burger { transition: transform .3s ease; }
+  .menu-toggle:checked + .burger { transform: rotate(90deg); }
+}
+
+
+@keyframes pulse {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  to {
+    opacity: 0.4;
+    transform: scale(0.85);
+  }
+}
+
+#connection {
+  animation: pulse 0.8s ease-in-out infinite alternate;
+}
+
+#connection:hover {
+  animation-play-state: paused;
+}
+
+
+
+
+
+
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.96); }
+  to   { opacity: 1; transform: none; }
+}
+
+.card.is-new {
+  animation: card-in 0.35s ease-out backwards;
+  animation-delay: calc(var(--i, 0) * 60ms);
+}
+
+@keyframes card-out {
+  to { opacity: 0; transform: scale(.9); }
+}
+
+.card.is-leaving {
+  animation: card-out 0.25s ease-in forwards;
+  pointer-events: none;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-4px); }
+  40%, 80% { transform: translateX(4px); }
+}
+
+.shake {
+  animation: shake 0.4s ease-in-out;
+}
+
+@media (max-width: 600px) {
+  .card.is-new {
+    animation-duration: 0.25s;
+    animation-delay: 0s;
+  }
+}
+
+@media (hover: none) {
+  .card .card-inner,
+  .card:hover .card-inner,
+  .card:focus-within .card-inner {
+    transform: none;
+    height: auto;
+  }
+  .face {
+    position: static;
+    backface-visibility: visible;
+  }
+  .back {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+  }
 }
